@@ -139,11 +139,11 @@ class ImportChecker:
                     name=module_name, msg=self.banned_modules[module_name]
                 )
                 if any(mod.startswith(module_name) for mod in warned):
+                    warned.add(module_name)
+                else:
                     # Do not show an error for this line if we already showed
                     # a more specific error.
                     continue
-                else:
-                    warned.add(module_name)
                 yield (node.lineno, node.col_offset, message, type(self))
 
     def rule_I252(
