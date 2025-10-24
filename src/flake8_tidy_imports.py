@@ -49,6 +49,7 @@ class ImportChecker:
         )
 
     @classmethod
+    @classmethod
     def parse_options(cls, options: Any) -> None:
         lines = [
             line.strip() for line in options.banned_modules.split("\n") if line.strip()
