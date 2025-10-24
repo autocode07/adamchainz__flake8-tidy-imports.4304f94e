@@ -71,6 +71,7 @@ class ImportChecker:
     message_I251 = "I251 Banned import '{name}' used - {msg}."
 
     def run(self) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
+        """TODO: Implement this function"""
         rule_funcs = (self.rule_I250, self.rule_I251, self.rule_I252)
         for node in ast.walk(self.tree):
             for rule_func in rule_funcs:
