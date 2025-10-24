@@ -55,9 +55,6 @@ class ImportChecker:
         ]
         cls.banned_modules = {}
         for line in lines:
-            if line == "{python2to3}":
-                cls.banned_modules.update(cls.python2to3_banned_modules)
-                continue
             if "=" not in line:
                 raise ValueError("'=' not found")
             module, message = line.split("=", 1)
