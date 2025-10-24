@@ -76,35 +76,30 @@ class ImportChecker:
             for rule_func in rule_funcs:
                 yield from rule_func(node)
 
-    def rule_I250(
-        self, node: ast.AST
-    ) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
+    def rule_I250(self, node: ast.AST) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
         if isinstance(node, ast.Import):
             for alias in node.names:
-
-                if "." not in alias.name:
-                    from_name = None
-                    imported_name = alias.name
-                else:
-                    from_name, imported_name = alias.name.rsplit(".", 1)
-
-                if imported_name == alias.asname:
-
-                    if from_name:
-                        rewritten = f"from {from_name} import {imported_name}"
+                if alias.asname is not None:
+                    if "." in alias.name:
+                        from_name, imported_name = alias.name.rsplit(".", 1)
                     else:
-                        rewritten = f"import {imported_name}"
+                        from_name, imported_name = "", alias.name
 
-                    yield (
-                        node.lineno,
-                        node.col_offset,
-                        self.message_I250.format(rewritten),
-                        type(self),
-                    )
+                    if imported_name == alias.asname:
+                        if from_name:
+                            rewritten = f"from {from_name} import {imported_name}"
+                        else:
+                            rewritten = f"import {imported_name}"
+
+                        yield (
+                            node.lineno,
+                            node.col_offset,
+                            self.message_I250.format(rewritten),
+                            type(self),
+                        )
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
-                if alias.name == alias.asname:
-
+                if alias.asname is not None and alias.name == alias.asname:
                     rewritten = f"from {node.module} import {alias.name}"
 
                     yield (
