@@ -146,9 +146,7 @@ class ImportChecker:
                     warned.add(module_name)
                 yield (node.lineno, node.col_offset, message, type(self))
 
-    def rule_I252(
-        self, node: ast.AST
-    ) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
+    def rule_I252(self, node: ast.AST) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
         if not self.ban_relative_imports:
             return
         elif self.ban_relative_imports == "parents":
