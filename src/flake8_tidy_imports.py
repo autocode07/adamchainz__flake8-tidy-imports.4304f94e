@@ -114,16 +114,17 @@ class ImportChecker:
                         type(self),
                     )
 
-    def rule_I251(
-        self, node: ast.AST
-    ) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
+    def rule_I251(self, node: ast.AST) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
         if isinstance(node, ast.Import):
             module_names = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
             node_module = node.module or ""
             module_names = [node_module]
             for alias in node.names:
-                module_names.append(f"{node_module}.{alias.name}")
+                if node_module:
+                    module_names.append(f"{node_module}.{alias.name}")
+                else:
+                    module_names.append(alias.name)
         else:
             return
 
@@ -133,18 +134,24 @@ class ImportChecker:
         warned: Set[str] = set()
 
         for module_name in module_names:
-
+            if module_name in warned:
+                continue
+        
             if module_name in self.banned_modules:
-                message = self.message_I251.format(
-                    name=module_name, msg=self.banned_modules[module_name]
+                warned.add(module_name)
+                yield (
+                    node.lineno,
+                    node.col_offset,
+                    self.message_I251.format(
+                        name=module_name,
+                        msg=self.banned_modules[module_name]
+                    ),
+                    type(self),
                 )
-                if any(mod.startswith(module_name) for mod in warned):
-                    # Do not show an error for this line if we already showed
-                    # a more specific error.
-                    continue
-                else:
-                    warned.add(module_name)
-                yield (node.lineno, node.col_offset, message, type(self))
+                # Mark all less specific modules as warned to avoid duplicates
+                for other_module in module_names:
+                    if other_module.startswith(module_name + "."):
+                        warned.add(other_module)
 
     def rule_I252(
         self, node: ast.AST
