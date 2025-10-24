@@ -54,16 +54,6 @@ class ImportChecker:
             line.strip() for line in options.banned_modules.split("\n") if line.strip()
         ]
         cls.banned_modules = {}
-        for line in lines:
-            if line == "{python2to3}":
-                cls.banned_modules.update(cls.python2to3_banned_modules)
-                continue
-            if "=" not in line:
-                raise ValueError("'=' not found")
-            module, message = line.split("=", 1)
-            module = module.strip()
-            message = message.strip()
-            cls.banned_modules[module] = message
 
         cls.ban_relative_imports = options.ban_relative_imports
 
