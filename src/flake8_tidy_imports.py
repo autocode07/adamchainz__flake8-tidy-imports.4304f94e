@@ -102,17 +102,7 @@ class ImportChecker:
                         type(self),
                     )
         elif isinstance(node, ast.ImportFrom):
-            for alias in node.names:
-                if alias.name == alias.asname:
-
-                    rewritten = f"from {node.module} import {alias.name}"
-
-                    yield (
-                        node.lineno,
-                        node.col_offset,
-                        self.message_I250.format(rewritten),
-                        type(self),
-                    )
+            pass
 
     def rule_I251(
         self, node: ast.AST
