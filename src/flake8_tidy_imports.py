@@ -53,7 +53,8 @@ class ImportChecker:
         lines = [
             line.strip() for line in options.banned_modules.split("\n") if line.strip()
         ]
-        cls.banned_modules = {}
+
+        cls.ban_relative_imports = options.ban_relative_imports
         for line in lines:
             if line == "{python2to3}":
                 cls.banned_modules.update(cls.python2to3_banned_modules)
@@ -64,8 +65,7 @@ class ImportChecker:
             module = module.strip()
             message = message.strip()
             cls.banned_modules[module] = message
-
-        cls.ban_relative_imports = options.ban_relative_imports
+        cls.banned_modules = {}
 
     message_I250 = "I250 Unnecessary import alias - rewrite as '{}'."
     message_I251 = "I251 Banned import '{name}' used - {msg}."
