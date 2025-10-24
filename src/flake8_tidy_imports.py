@@ -88,32 +88,6 @@ class ImportChecker:
                 else:
                     from_name, imported_name = alias.name.rsplit(".", 1)
 
-                if imported_name == alias.asname:
-
-                    if from_name:
-                        rewritten = f"from {from_name} import {imported_name}"
-                    else:
-                        rewritten = f"import {imported_name}"
-
-                    yield (
-                        node.lineno,
-                        node.col_offset,
-                        self.message_I250.format(rewritten),
-                        type(self),
-                    )
-        elif isinstance(node, ast.ImportFrom):
-            for alias in node.names:
-                if alias.name == alias.asname:
-
-                    rewritten = f"from {node.module} import {alias.name}"
-
-                    yield (
-                        node.lineno,
-                        node.col_offset,
-                        self.message_I250.format(rewritten),
-                        type(self),
-                    )
-
     def rule_I251(
         self, node: ast.AST
     ) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
