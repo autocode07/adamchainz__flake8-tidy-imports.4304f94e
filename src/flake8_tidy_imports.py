@@ -117,20 +117,6 @@ class ImportChecker:
     def rule_I251(
         self, node: ast.AST
     ) -> Generator[Tuple[int, int, str, Type[Any]], None, None]:
-        if isinstance(node, ast.Import):
-            module_names = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            node_module = node.module or ""
-            module_names = [node_module]
-            for alias in node.names:
-                module_names.append(f"{node_module}.{alias.name}")
-        else:
-            return
-
-        # Sort from most to least specific paths.
-        module_names.sort(key=len, reverse=True)
-
-        warned: Set[str] = set()
 
         for module_name in module_names:
 
@@ -145,6 +131,20 @@ class ImportChecker:
                 else:
                     warned.add(module_name)
                 yield (node.lineno, node.col_offset, message, type(self))
+
+        warned: Set[str] = set()
+        if isinstance(node, ast.Import):
+            module_names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            node_module = node.module or ""
+            module_names = [node_module]
+            for alias in node.names:
+                module_names.append(f"{node_module}.{alias.name}")
+        else:
+            return
+
+        # Sort from most to least specific paths.
+        module_names.sort(key=len, reverse=True)
 
     def rule_I252(
         self, node: ast.AST
